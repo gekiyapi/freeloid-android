@@ -6,22 +6,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-      - uses: android-actions/setup-android@v3
-      - name: Install NDK
+
+      - name: Configurar Android SDK e NDK
         run: |
-          sdkmanager --install "ndk;27.0.12077973" "build-tools;34.0.0" "platforms;android-34"
-          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
-      - name: Install cargo-apk
+          NDK_PATH=$(ls -d $ANDROID_HOME/ndk/* | tail -n 1)
+          echo "ANDROID_NDK_ROOT=$NDK_PATH" >> $GITHUB_ENV
+          echo "Usando NDK em: $NDK_PATH"
+
+      - name: Instalar cargo-apk
         run: cargo install cargo-apk
-      - name: Build APK
+
+      - name: Compilar APK do Freeloid
         run: |
           if [ -f "freeloid/Cargo.toml" ]; then cd freeloid; fi
           cargo apk build --lib --target aarch64-linux-android --release
+
       - uses: actions/upload-artifact@v4
         with:
           name: Freeloid-Android-APK
           path: "**/target/aarch64-linux-android/release/apk/*.apk"
-
+concurrency: 
